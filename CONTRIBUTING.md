@@ -27,11 +27,12 @@ When we read 14 recent circulars side by side, these were the things that varied
 | What | How it varies |
 |---|---|
 | Subject | labelled `Subject:`, labelled `Sub:`, or not labelled at all |
-| Dates | `December 11, 2026` or `27th October 2026` |
-| Paragraphs | usually `1.`, `2.`, but some start with an unnumbered paragraph and then use `a)`, `b)` |
+| Dates | `December 11, 2026`, `27th October 2026` or `26.10.2026` |
+| Paragraphs | usually `1.`, `2.`, sometimes `(1).`, and some leave paragraph 1 unnumbered and start at `2.` |
+| Recipients | one per line, numbered, or split by `;` |
 | Deadlines | often relative, like "within thirty (30) days", so the date has to be worked out |
 | Page breaks | lines like `Page 2 of 4` land in the middle of paragraphs |
-| Circular numbers | sometimes split across two lines |
+| Circular numbers | sometimes hold a space, like `IFSCA-PMTS/10/2023-Precious Metals/2026/8` |
 | Annexures | 6 of the 14 had one, which needs its own handling |
 
 ## How the reader works
@@ -43,11 +44,12 @@ The reader is a chain of small steps. Each step takes one thing in, gives one th
 | fetch | `sources/ifsca.py` | IFSCA's list of circulars | new circulars with links to their PDFs |
 | read | `pdf.py` | a PDF | clean lines, with page footers removed |
 | parse | `parse.py` | clean lines | number, date, who it's for, subject and paragraphs |
+| dates | `dates.py` | text | every date in it, written any of the ways above |
 | deadlines | `deadlines.py` | paragraphs | due dates, each with its paragraph and the rule used |
 | mentions | `mentions.py` | paragraphs | the earlier circulars it refers to |
 | write | `write.py` | all of the above | one file for [ifsca-circulars](https://github.com/muster-up/ifsca-circulars) |
 
-None of these files exist yet. This is the plan, and the first pull requests build them in this order. If you'd do it differently, say so in an issue.
+`pdf.py`, `parse.py` and `dates.py` are built. The rest is the plan, and the next pull requests build them in order. If you'd do it differently, say so in an issue.
 
 Four rules hold the design together.
 
@@ -100,7 +102,13 @@ uv sync
    uv run ruff check
    ```
 
-   CI runs the same two checks on every pull request. Tests arrive with the first parser pull request. From then on, `uv run pytest` must pass too, and every fix comes with a test built from the circular that broke.
+   ```bash
+   uv run pytest
+   ```
+
+   CI runs the same three checks on every pull request. Every fix comes with a test built from the circular that broke.
+
+   `uv run pytest -m network` also reads 14 real circulars from ifsca.gov.in. It's slow and needs the internet, so CI skips it. Run it when you change how a circular is read.
 
 4. Push to your fork and open a pull request once it's ready for review. Fill in the template, including the AI use section. Draft pull requests from forks are closed automatically, so to claim an issue, comment on it instead.
 
