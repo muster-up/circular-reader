@@ -100,7 +100,7 @@ uv sync
    uv run ruff check
    ```
 
-   Tests arrive with the first parser pull request. From then on, `uv run pytest` must pass too, and every fix comes with a test built from the circular that broke.
+   CI runs the same two checks on every pull request. Tests arrive with the first parser pull request. From then on, `uv run pytest` must pass too, and every fix comes with a test built from the circular that broke.
 
 4. Push to your fork and open a pull request once it's ready for review. Fill in the template, including the AI use section. Draft pull requests from forks are closed automatically, so to claim an issue, comment on it instead.
 
