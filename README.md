@@ -2,7 +2,7 @@
 
 Reads circulars from IFSCA, the regulator for the International Financial Services Centre in GIFT City, and turns each one into clean data you can check.
 
-> Early days. We're building this in the open, starting December 2026. It isn't ready to install yet.
+> Early days. We're building this in the open, starting December 2026. The reader works today. Deadlines and links to earlier circulars come next.
 
 ## What it pulls out
 
@@ -12,30 +12,53 @@ For every circular
 - who it applies to
 - the subject
 - every paragraph, under its own number
-- deadlines, including ones written as "within thirty (30) days", worked out to a real date
-- the earlier circulars it changes or refers to
+- when it comes into force
+- deadlines, including ones written as "within thirty (30) days", worked out to a real date (coming next)
+- the earlier circulars it changes or refers to (coming next)
 
-## What it looks like
+## Try it
 
-A real circular from November 25, 2026, read by our first prototype.
+You need [uv](https://docs.astral.sh/uv/). Download a circular's PDF from [IFSCA's website](https://ifsca.gov.in), then run
 
-```yaml
-number: IFSCA-CSD/MSC/05/2026-DCS
-date: 2026-11-25
-subject: Adherence to advisories and vulnerability notes issued by the Indian Computer Emergency Response Team (CERT-In)
-to:
-  - All Regulated Entities in the International Financial Services Centres (IFSCs)
-in_force: immediately
-deadlines:
-  - due: 2026-12-25
-    para: "9"
-    rule: 30 days from the circular's date
-mentions:
-  - 2025-03-10
-  - 2026-04-20
+```bash
+uvx --from git+https://github.com/muster-up/circular-reader circular-reader read circular.pdf
 ```
 
-The circular never prints December 25. It says "within thirty (30) days from the date of this circular", so the reader works the date out and records how.
+Here's what it shows for the circular of November 25, 2026. In a terminal, dates and references to other circulars show in colour.
+
+```text
+╭─  ✓ IFSCA circular  ─────────────────────────────────────────────────────────╮
+│                                                                              │
+│  Adherence to advisories and vulnerability notes issued by the Indian        │
+│  Computer Emergency Response Team (CERT-In)                                  │
+│                                                                              │
+│  Number    IFSCA-CSD/MSC/05/2026-DCS                                         │
+│  Date      25 November 2026                                                  │
+│  For       All Regulated Entities in the International Financial Services    │
+│            Centres (IFSCs)                                                   │
+│  In force  ✓ with immediate effect                                           │
+│                                                                              │
+╰─────────────────────────────────────────────────────────────── circular.pdf ─╯
+
+10 paragraphs ──────────────────────────────────────────────────────────────────
+
+ 1  IFSCA, vide circular dated March 10, 2025, issued the 'Guidelines on Cyber …
+ 2  The Indian Computer Emergency Response Team (CERT-In), the national agency …
+ 3  The Guidelines on Cyber Security for MIIs, inter alia, require the MIIs to:…
+ 4  Accordingly, with a view to strengthening cyber resilience and ensuring tim…
+ 5  Clauses (b) to (e) of para 4 above shall apply to the advisories and vulner…
+ 6  REs operating within group-wide security arrangements may rely on group-lev…
+ 7  REs are also reminded that the Directions issued by CERT-In under Section 7…
+ 8  Compliance with this circular shall be covered in the annual cyber security…
+ 9  REs shall put in place the mechanism referred to in para 4(a) above within …
+10  This Circular is issued in exercise of the powers conferred by Sections 12 …
+
+Add --full to read every paragraph.
+```
+
+Add `--full` to read every paragraph whole, or `--json` to get the same facts as JSON. Anything the reader can't find is left blank, with the reason.
+
+Paragraph 9 never prints a date. The next step works out "within thirty (30) days from the date of this circular" to December 25, 2026, and records how.
 
 ## Why
 

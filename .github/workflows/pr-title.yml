@@ -4,7 +4,9 @@ name: PR title
 
 on:
   pull_request:
-    types: [opened, reopened, edited]
+    # synchronize is a new push. The check is required, so it has to run on every
+    # commit, or the pull request waits for it forever.
+    types: [opened, reopened, edited, synchronize]
 
 permissions:
   pull-requests: read

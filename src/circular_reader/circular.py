@@ -34,6 +34,18 @@ class Circular:
     in_force: str | None
     missing: dict[str, str] = field(default_factory=dict, hash=False)
 
+    def as_dict(self) -> dict[str, object]:
+        """The facts as plain values, ready to save as JSON."""
+        return {
+            "number": self.number,
+            "date": self.date.isoformat() if self.date else None,
+            "to": list(self.to),
+            "subject": self.subject,
+            "in_force": self.in_force,
+            "paragraphs": [{"number": p.number, "text": p.text} for p in self.paragraphs],
+            "missing": dict(self.missing),
+        }
+
 
 # A line that ends in the middle of a hyphenated word, like "IFSCA-" before "CSD/MSC/1/2026".
 _BROKEN_AT_HYPHEN = re.compile(r"\w-$")

@@ -49,7 +49,7 @@ The reader is a chain of small steps. Each step takes one thing in, gives one th
 | mentions | `mentions.py` | paragraphs | the earlier circulars it refers to |
 | write | `write.py` | all of the above | one file for [ifsca-circulars](https://github.com/muster-up/ifsca-circulars) |
 
-`pdf.py`, `parse.py` and `dates.py` are built. The rest is the plan, and the next pull requests build them in order. If you'd do it differently, say so in an issue.
+`pdf.py`, `parse.py` and `dates.py` are built, and the `cli/` folder puts them behind the `circular-reader` command. The rest is the plan, and the next pull requests build them in order. If you'd do it differently, say so in an issue.
 
 Four rules hold the design together.
 
@@ -107,6 +107,8 @@ uv sync
    ```
 
    CI runs the same three checks on every pull request. Every fix comes with a test built from the circular that broke.
+
+   To see your change on a real circular, run `uv run circular-reader read circular.pdf`.
 
    `uv run pytest -m network` also reads 14 real circulars from ifsca.gov.in. It's slow and needs the internet, so CI skips it. Run it when you change how a circular is read.
 

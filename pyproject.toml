@@ -9,6 +9,7 @@ authors = [{ name = "Lay Patel" }]
 requires-python = ">=3.12"
 dependencies = [
     "pypdf>=7.4.2",
+    "rich>=15.0.0",
 ]
 keywords = ["ifsca", "gift-city", "ifsc", "regulation", "compliance", "circulars"]
 classifiers = [
@@ -19,6 +20,9 @@ classifiers = [
     "Topic :: Office/Business :: Financial",
     "Topic :: Text Processing",
 ]
+
+[project.scripts]
+circular-reader = "circular_reader.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/muster-up/circular-reader"
