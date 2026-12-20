@@ -1,0 +1,33 @@
+name: Bug
+description: The reader got a circular wrong or crashed
+labels: [bug]
+body:
+  - type: input
+    id: circular
+    attributes:
+      label: Which circular?
+      description: A link to the PDF on ifsca.gov.in
+      placeholder: https://ifsca.gov.in/...
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What went wrong?
+      description: What did the reader give, and what should it have given? A paragraph number helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version or commit you ran
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I checked this myself against the original circular
+          required: true
+        - label: I wrote this in my own words, not pasted from an AI tool
+          required: true

@@ -1,0 +1,37 @@
+name: Add a regulator
+description: Suggest a new source of circulars, like RBI or SEBI
+labels: [enhancement]
+body:
+  - type: input
+    id: regulator
+    attributes:
+      label: Which regulator?
+      placeholder: Reserve Bank of India
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where does it publish circulars?
+      description: A link to the official list
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Would you like to build it?
+      options:
+        - "Yes"
+        - Yes, with some help
+        - No, just suggesting
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I checked that this regulator publishes circulars at the link above
+          required: true
+        - label: I wrote this in my own words, not pasted from an AI tool
+          required: true
