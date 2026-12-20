@@ -1,0 +1,28 @@
+[project]
+name = "circular-reader"
+version = "0.0.1"
+description = "Reads IFSCA circulars into clean data, with deadlines and links to earlier circulars"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Lay Patel" }]
+requires-python = ">=3.12"
+dependencies = []
+keywords = ["ifsca", "gift-city", "ifsc", "regulation", "compliance", "circulars"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Text Processing",
+]
+
+[project.urls]
+Homepage = "https://github.com/muster-up/circular-reader"
+Issues = "https://github.com/muster-up/circular-reader/issues"
+Data = "https://github.com/muster-up/ifsca-circulars"
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"
