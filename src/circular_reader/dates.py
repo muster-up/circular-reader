@@ -4,7 +4,7 @@ import datetime as dt
 import re
 from typing import NamedTuple
 
-_MONTHS = (
+MONTHS = (
     "january",
     "february",
     "march",
@@ -18,7 +18,7 @@ _MONTHS = (
     "november",
     "december",
 )
-_MONTH = "|".join(_MONTHS)
+_MONTH = "|".join(MONTHS)
 
 _PATTERNS = (
     # November 25, 2026
@@ -67,9 +67,14 @@ def find_dates(text: str) -> list[FoundDate]:
 
 def _to_date(match: re.Match[str]) -> dt.date | None:
     month = match["month"]
-    month_number = int(month) if month.isdigit() else _MONTHS.index(month.lower()) + 1
+    month_number = int(month) if month.isdigit() else MONTHS.index(month.lower()) + 1
     try:
         return dt.date(int(match["year"]), month_number, int(match["day"]))
     except ValueError:
         # Not a real day, like 31.02.2026.
         return None
+
+
+def long_date(date: dt.date) -> str:
+    """The date the way people say it, like "25 November 2026"."""
+    return f"{date.day} {date:%B %Y}"

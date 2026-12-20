@@ -5,8 +5,8 @@ from circular_reader import parse, read_lines
 circular = parse(read_lines("circular.pdf"))
 """
 
-from circular_reader.circular import Circular, Paragraph
+from circular_reader.circular import Circular, Deadline, Paragraph
 from circular_reader.parse import parse
 from circular_reader.pdf import NoTextError, read_lines
 
-__all__ = ["Circular", "NoTextError", "Paragraph", "parse", "read_lines"]
+__all__ = ["Circular", "Deadline", "NoTextError", "Paragraph", "parse", "read_lines"]

@@ -49,7 +49,7 @@ The reader is a chain of small steps. Each step takes one thing in, gives one th
 | mentions | `mentions.py` | paragraphs | the earlier circulars it refers to |
 | write | `write.py` | all of the above | one file for [ifsca-circulars](https://github.com/muster-up/ifsca-circulars) |
 
-`pdf.py`, `parse.py` and `dates.py` are built, and the `cli/` folder puts them behind the `circular-reader` command. The rest is the plan, and the next pull requests build them in order. If you'd do it differently, say so in an issue.
+`pdf.py`, `parse.py`, `dates.py` and `deadlines.py` are built, and the `cli/` folder puts them behind the `circular-reader` command. The rest is the plan, and the next pull requests build them in order. If you'd do it differently, say so in an issue.
 
 Four rules hold the design together.
 

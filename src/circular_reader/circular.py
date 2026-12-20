@@ -18,6 +18,20 @@ class Paragraph:
 
 
 @dataclass(frozen=True)
+class Deadline:
+    """A time limit set by one paragraph.
+
+    `words` is the circular's own wording, so you can find it in the PDF. `due`
+    is the date, when it can be worked out, and `rule` says how, or why not.
+    """
+
+    paragraph: str
+    words: str
+    due: dt.date | None
+    rule: str
+
+
+@dataclass(frozen=True)
 class Circular:
     """The facts read from a circular.
 
@@ -32,6 +46,7 @@ class Circular:
     paragraphs: tuple[Paragraph, ...]
     # When the circular starts to apply, in its own words, like "with immediate effect".
     in_force: str | None
+    deadlines: tuple[Deadline, ...] = ()
     missing: dict[str, str] = field(default_factory=dict, hash=False)
 
     def as_dict(self) -> dict[str, object]:
@@ -43,6 +58,15 @@ class Circular:
             "subject": self.subject,
             "in_force": self.in_force,
             "paragraphs": [{"number": p.number, "text": p.text} for p in self.paragraphs],
+            "deadlines": [
+                {
+                    "paragraph": d.paragraph,
+                    "words": d.words,
+                    "due": d.due.isoformat() if d.due else None,
+                    "rule": d.rule,
+                }
+                for d in self.deadlines
+            ],
             "missing": dict(self.missing),
         }
 
