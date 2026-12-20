@@ -41,8 +41,9 @@ _PARAGRAPH = re.compile(
     r"(?:(?P<plain>\d{1,3})\.(?!\d)|\((?P<bracketed>\d{1,3})\)\.?) ?(?P<rest>\S.*)"
 )
 _RECIPIENT_NUMBER = re.compile(r"\d{1,2}[.)] ?(?P<rest>.*)")
-# A lettered or roman point, like "a)" or "(iv)".
-_POINT = re.compile(r"\(?[a-z]{1,4}\) ")
+# A lettered or roman point inside a paragraph, like "a)" or "(iv)". The command
+# line uses it too, to start each point on its own line.
+POINT = re.compile(r"\(?[a-z]{1,4}\) ")
 
 # Found anywhere in a line.
 _DATE_LABEL = re.compile(r"\bdated? ?:", re.IGNORECASE)
@@ -256,7 +257,7 @@ def _block(lines: list[str], start: int) -> tuple[list[str], int]:
         at < len(lines)
         and lines[at]
         and not _PARAGRAPH.match(lines[at])
-        and not _POINT.match(lines[at])
+        and not POINT.match(lines[at])
     ):
         at += 1
         if lines[at - 1].endswith("."):
