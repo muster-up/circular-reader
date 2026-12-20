@@ -1,0 +1,52 @@
+"""What the reader knows about one circular."""
+
+import datetime as dt
+import re
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Paragraph:
+    """One numbered paragraph, kept as the lines it was printed on."""
+
+    number: str
+    lines: tuple[str, ...]
+
+    @property
+    def text(self) -> str:
+        return join_lines(self.lines)
+
+
+@dataclass(frozen=True)
+class Circular:
+    """The facts read from a circular.
+
+    A field the reader couldn't find is left empty, and `missing` says why,
+    keyed by the field's name. A blank is better than a wrong answer.
+    """
+
+    number: str | None
+    date: dt.date | None
+    to: tuple[str, ...]
+    subject: str | None
+    paragraphs: tuple[Paragraph, ...]
+    # When the circular starts to apply, in its own words, like "with immediate effect".
+    in_force: str | None
+    missing: dict[str, str] = field(default_factory=dict, hash=False)
+
+
+# A line that ends in the middle of a hyphenated word, like "IFSCA-" before "CSD/MSC/1/2026".
+_BROKEN_AT_HYPHEN = re.compile(r"\w-$")
+
+
+def join_lines(lines: tuple[str, ...] | list[str]) -> str:
+    """Join printed lines back into running text."""
+    text = ""
+    for line in lines:
+        if not text:
+            text = line
+        elif _BROKEN_AT_HYPHEN.search(text):
+            text += line
+        else:
+            text += " " + line
+    return text
