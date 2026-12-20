@@ -1,0 +1,30 @@
+# Closes draft pull requests that come from forks, with a short note.
+# Contributors open a pull request when it's ready for review, and comment
+# on the issue to claim work. Branches in this repo (maintainers) can still
+# use drafts.
+#
+# pull_request_target gives the token permission to close pull requests from
+# forks. It's safe here because this job never checks out the fork's code.
+name: No drafts from forks
+
+on:
+  pull_request_target:
+    types: [opened, reopened, converted_to_draft]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close:
+    if: >-
+      github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close the draft with a note
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GUIDE: ${{ github.server_url }}/${{ github.repository }}/blob/main/CONTRIBUTING.md
+        run: |
+          gh pr close "$PR_URL" --comment "Thanks for your interest. We don't take draft pull requests from forks. Please open one when it's ready for review, and comment on the issue first if you'd like to claim it. More in our contributing guide: $GUIDE"
