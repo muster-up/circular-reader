@@ -2,7 +2,7 @@
 
 Reads circulars from IFSCA, the regulator for the International Financial Services Centre in GIFT City, and turns each one into clean data you can check.
 
-> Early days. We're building this in the open, starting December 2026. The reader works today. Deadlines and links to earlier circulars come next.
+> Early days. We're building this in the open, starting December 2026. The reader works today, deadlines included. Links to earlier circulars come next.
 
 ## What it pulls out
 
@@ -13,7 +13,7 @@ For every circular
 - the subject
 - every paragraph, under its own number
 - when it comes into force
-- deadlines, including ones written as "within thirty (30) days", worked out to a real date (coming next)
+- deadlines, including ones written as "within thirty (30) days", worked out to a real date
 - the earlier circulars it changes or refers to (coming next)
 
 ## Try it
@@ -40,6 +40,10 @@ Here's what it shows for the circular of November 25, 2026. In a terminal, dates
 │                                                                              │
 ╰─────────────────────────────────────────────────────────────── circular.pdf ─╯
 
+1 deadline ─────────────────────────────────────────────────────────────────────
+
+ 9  25 December 2026  within thirty (30) days from the date of this circular
+
 10 paragraphs ──────────────────────────────────────────────────────────────────
 
  1  IFSCA, vide circular dated March 10, 2025, issued the 'Guidelines on Cyber …
@@ -58,7 +62,7 @@ Add --full to read every paragraph.
 
 Add `--full` to read every paragraph whole, or `--json` to get the same facts as JSON. Anything the reader can't find is left blank, with the reason.
 
-Paragraph 9 never prints a date. The next step works out "within thirty (30) days from the date of this circular" to December 25, 2026, and records how.
+Paragraph 9 never prints a date. The reader works out "within thirty (30) days from the date of this circular" to 25 December 2026, and `--full` shows how. Some deadlines count from an event instead, like "within 7 working days from receipt of the application". Those have no fixed date, so they're listed with their words and no date.
 
 ## Why
 

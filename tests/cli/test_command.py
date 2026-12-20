@@ -22,6 +22,7 @@ CIRCULAR = """
     a) Put in place a mechanism for the timely receipt of advisories.
     b) Assess each advisory.
     3. This Circular shall come into force with immediate effect.
+    4. REs shall put in place the mechanism within thirty (30) days from the date of this circular.
     Yours faithfully
     """
 
@@ -41,6 +42,7 @@ def test_read_shows_the_circular(a_circular, capsys) -> None:
     assert "Adherence to CERT-In advisories" in shown
     assert "IFSCA-CSD/MSC/05/2026-DCS" in shown
     assert "cert-in.pdf" in shown
+    assert "25 December 2026" in shown  # paragraph 4's deadline
 
 
 def test_read_full_shows_every_paragraph_whole(a_circular, capsys) -> None:
@@ -78,6 +80,19 @@ def test_read_json_gives_plain_values_for_code(a_circular, capsys) -> None:
                 "number": "3",
                 "text": "This Circular shall come into force with immediate effect.",
             },
+            {
+                "number": "4",
+                "text": "REs shall put in place the mechanism within thirty (30) days from "
+                "the date of this circular.",
+            },
+        ],
+        "deadlines": [
+            {
+                "paragraph": "4",
+                "words": "within thirty (30) days from the date of this circular",
+                "due": "2026-12-25",
+                "rule": "30 days after the circular's date, 25 November 2026.",
+            }
         ],
         "missing": {},
     }

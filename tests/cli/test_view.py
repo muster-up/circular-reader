@@ -92,6 +92,55 @@ def test_full_shows_every_paragraph_whole() -> None:
         3  This Circular shall come into force with immediate effect.""")
 
 
+# Two kinds of deadline: one counts from an event, one from the circular's date.
+WITH_DEADLINES = """
+    CIRCULAR
+    IFSCA-CSD/MSC/05/2026-DCS November 25, 2026
+    To,
+    All Regulated Entities in the IFSCs
+    Dear Madam/Sir,
+    Sub: Adherence to CERT-In advisories
+    1. REs shall report to the Authority within 45 days from the end of each quarter.
+    2. REs shall put in place the mechanism referred to in para 4(a) above within
+    thirty (30) days from the date of this circular.
+    Yours faithfully
+    """
+
+
+def deadlines_block(shown: str) -> str:
+    """Just the deadlines, from their heading to the paragraphs' heading."""
+    lines = shown.splitlines()
+    start = next(at for at, line in enumerate(lines) if "deadlines ─" in line)
+    end = next(at for at, line in enumerate(lines) if "paragraphs ─" in line)
+    return "\n".join(lines[start:end]).rstrip()
+
+
+def test_shows_each_deadline_with_its_date_above_the_paragraphs() -> None:
+    assert deadlines_block(screen(read(WITH_DEADLINES))) == dedent("""\
+        2 deadlines ────────────────────────────────────────────────────
+
+        1  No fixed date     within 45 days from the end of each quarter
+        2  25 December 2026  within thirty (30) days from the date of t…""")
+
+
+def test_full_says_how_each_date_was_worked_out() -> None:
+    assert deadlines_block(screen(read(WITH_DEADLINES), full=True)) == dedent("""\
+        2 deadlines ────────────────────────────────────────────────────
+
+        1  No fixed date     within 45 days from the end of each quarter
+                             Counts from an event, so there's no fixed
+                             date.
+
+        2  25 December 2026  within thirty (30) days from the date of
+                             this circular
+                             30 days after the circular's date, 25
+                             November 2026.""")
+
+
+def test_leaves_out_the_deadlines_when_there_are_none() -> None:
+    assert "deadline" not in screen(read(CERT_IN))
+
+
 def test_says_not_found_and_why() -> None:
     circular = read("""
         CIRCULAR

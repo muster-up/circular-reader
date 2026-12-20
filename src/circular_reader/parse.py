@@ -22,6 +22,7 @@ from collections.abc import Callable
 
 from circular_reader.circular import Circular, Paragraph, join_lines
 from circular_reader.dates import find_dates
+from circular_reader.deadlines import find_deadlines
 
 # Lines that mark the parts of a circular. Each is matched against a whole line.
 _TO = re.compile(r"to ?[,:]?", re.IGNORECASE)
@@ -101,6 +102,7 @@ def parse(lines: list[str]) -> Circular:
         subject=subject,
         paragraphs=paragraphs,
         in_force=in_force,
+        deadlines=find_deadlines(paragraphs, date),
         missing=missing,
     )
 

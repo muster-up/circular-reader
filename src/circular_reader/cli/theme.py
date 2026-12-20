@@ -32,6 +32,9 @@ POINT = Style(color=BLUE)
 DATE = Style(color=AMBER)
 REFERENCE = Style(color=BLUE, underline=True)
 
+# The deadlines
+DUE = Style(color=AMBER, bold=True)
+
 # What the reader couldn't find, and why
 NOT_FOUND = Style(color=AMBER, bold=True)
 REASON = Style(dim=True)

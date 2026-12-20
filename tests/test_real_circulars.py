@@ -33,6 +33,8 @@ class Expected:
     paragraphs: tuple[str, str]  # the first and last paragraph numbers
     in_force: str | None = "with immediate effect"
     missing: frozenset[str] = frozenset()
+    # The deadlines that have a date, as (paragraph, date). Ones with no date aren't listed.
+    due: tuple[tuple[str, dt.date], ...] = ()
 
 
 CIRCULARS = [
@@ -62,6 +64,7 @@ CIRCULARS = [
         "Adherence to advisories and vulnerability notes",
         1,
         ("1", "10"),
+        due=(("9", dt.date(2026, 12, 25)),),
     ),
     Expected(
         "fc2cfb582037f82d92801abc770d995c",
@@ -125,6 +128,7 @@ CIRCULARS = [
         "Financial Soundness Criteria",
         2,
         ("1", "6"),
+        due=(("3", dt.date(2027, 4, 27)), ("3", dt.date(2027, 9, 30))),
     ),
     # A GST circular from CBIC that IFSCA republished. It has no in-force line.
     Expected(
@@ -146,6 +150,7 @@ CIRCULARS = [
         "Guidelines for Algorithmic Trading",
         3,
         ("1", "47"),
+        due=(("12", dt.date(2027, 1, 16)), ("45", dt.date(2027, 1, 16))),
     ),
     Expected(
         "91427247c5628a865846d173bc9cc2f5",
@@ -197,3 +202,5 @@ def test_reads_a_real_circular(expected: Expected, tmp_path: Path) -> None:
     assert (numbers[0], numbers[-1]) == expected.paragraphs
     assert circular.in_force == expected.in_force
     assert set(circular.missing) == expected.missing
+    dated = [(d.paragraph, d.due) for d in circular.deadlines if d.due is not None]
+    assert dated == list(expected.due)
