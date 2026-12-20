@@ -88,7 +88,7 @@ def test_a_file_that_does_not_exist(capsys) -> None:
     assert capsys.readouterr().err == "Error  Can't find nope.pdf.\n"
 
 
-def test_a_scanned_pdf(tmp_path: Path, capsys) -> None:
+def test_a_scanned_pdf(tmp_path: Path, capsys, narrow_terminal) -> None:
     # A blank page stands in for a scan: there's no text in it to read.
     scan = tmp_path / "scan.pdf"
     writer = PdfWriter()
@@ -96,17 +96,18 @@ def test_a_scanned_pdf(tmp_path: Path, capsys) -> None:
     writer.write(scan)
 
     assert main(["read", str(scan)]) == 1
-    assert "scan.pdf has no text to read. It's probably a scanned image." in capsys.readouterr().err
+    assert capsys.readouterr().err == (
+        "Error  scan.pdf has no text to read. It's probably a scanned image.\n"
+    )
 
 
-def test_a_file_that_is_not_a_pdf(tmp_path: Path, capsys, caplog) -> None:
+def test_a_file_that_is_not_a_pdf(tmp_path: Path, capsys, caplog, narrow_terminal) -> None:
     notes = tmp_path / "notes.pdf"
     notes.write_text("just some notes")
 
     assert main(["read", str(notes)]) == 1
-    error = capsys.readouterr().err
-    assert "Can't open" in error
-    assert "It doesn't look like a PDF." in error
+    # One whole line, even with a long path in a narrow terminal.
+    assert capsys.readouterr().err == f"Error  Can't open {notes}. It doesn't look like a PDF.\n"
     # pypdf's own warnings about the file stay quiet, so the one error is all you see.
     assert [record for record in caplog.records if record.name.startswith("pypdf")] == []
 

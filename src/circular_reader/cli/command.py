@@ -64,7 +64,9 @@ def _read(args: argparse.Namespace) -> int:
 
 
 def _fail(message: str) -> int:
-    _console(stderr=True).print(Text.assemble(("Error  ", theme.ERROR), message))
+    # soft_wrap keeps the message on one line, however narrow the terminal or long
+    # the path, so it stays whole when it's copied or saved to a log.
+    _console(stderr=True).print(Text.assemble(("Error  ", theme.ERROR), message), soft_wrap=True)
     return 1
 
 
