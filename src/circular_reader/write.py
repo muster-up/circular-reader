@@ -1,30 +1,60 @@
-"""Write one circular as a file for ifsca-circulars.
+"""Write circulars into the ifsca-circulars folder.
 
-Each file has two parts. On top, between "---" lines, the facts as YAML for code
-to read. Below, a short page for people. Neither holds the circular's paragraphs:
-the file links to IFSCA's PDF instead of copying it.
+Each circular gets a page for people, a Markdown file in a folder for its year.
+Every circular's facts go in one file for code, circulars.json, newest first.
+Neither holds the circular's paragraphs: both link to IFSCA's PDF instead.
 
-A file depends only on the circular, so writing it twice gives the same bytes.
+The files depend only on the circulars, so writing them twice gives the same bytes.
 That keeps git quiet when nothing changed, and shows exactly what a fix changed.
 """
 
+import datetime as dt
 import json
 import re
 from importlib.metadata import version
 from pathlib import Path
+from typing import Any
 
-from circular_reader.circular import Circular, Deadline
+from circular_reader.circular import Circular
 from circular_reader.dates import long_date
 from circular_reader.sources.ifsca import Listing
 
+# The file with every circular's facts, at the top of the folder.
+INDEX = "circulars.json"
 # How long the words from the title in a file's name may get, in characters.
 _NAME_LENGTH = 50
-# Characters that mean something in Markdown, like "*" or "[".
-_MARKDOWN = re.compile(r"([\\`*_\[\]<>])")
+# Characters that mean something in Markdown, like "*", "[" or a table's "|".
+_MARKDOWN = re.compile(r"([\\`*_\[\]<>|])")
+
+
+class DataFolder:
+    """The ifsca-circulars folder: a page for each circular, and circulars.json."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._facts = _read_index(path / INDEX)
+
+    def has(self, listing: Listing) -> bool:
+        """Whether the circular already has its page and its facts."""
+        return listing.ifsca_id in self._facts and file_path(listing, self.path).exists()
+
+    def write(self, listing: Listing, circular: Circular) -> Path:
+        """Write the circular's page, save its facts, and give back where the page went."""
+        path = file_path(listing, self.path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(page(listing, circular), encoding="utf-8")
+
+        self._facts[listing.ifsca_id] = facts(listing, circular)
+        newest_first = sorted(
+            self._facts.values(), key=lambda f: (f["published"], f["ifsca_id"]), reverse=True
+        )
+        text = json.dumps(newest_first, ensure_ascii=False, indent=2) + "\n"
+        (self.path / INDEX).write_text(text, encoding="utf-8")
+        return path
 
 
 def file_path(listing: Listing, folder: Path) -> Path:
-    """Where the circular's file goes, like 2026/2026-11-25-adherence-to-advisories-978.md.
+    """Where the circular's page goes, like 2026/2026-11-25-adherence-to-advisories-978.md.
 
     The date and title are for people. IFSCA's id at the end keeps every name
     unique, even for the circulars IFSCA posted twice on the same day.
@@ -37,104 +67,102 @@ def file_path(listing: Listing, folder: Path) -> Path:
     )
 
 
-def write(listing: Listing, circular: Circular, folder: Path) -> Path:
-    """Write the circular's file in `folder`, and give back where it went."""
-    path = file_path(listing, folder)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render(listing, circular), encoding="utf-8")
-    return path
+def facts(listing: Listing, circular: Circular) -> dict[str, Any]:
+    """The circular's entry in circulars.json. Dates are written like 2026-11-25."""
+    return {
+        "ifsca_id": listing.ifsca_id,
+        "title": listing.title,
+        "published": listing.published.isoformat(),
+        "number": circular.number,
+        "date": _iso(circular.date),
+        "subject": circular.subject,
+        "for": list(circular.to),
+        "in_force": circular.in_force,
+        "deadlines": [
+            {
+                "paragraph": deadline.paragraph,
+                "due": _iso(deadline.due),
+                "words": deadline.words,
+                "rule": deadline.rule,
+            }
+            for deadline in circular.deadlines
+        ],
+        "missing": dict(circular.missing),
+        "file": file_path(listing, Path()).as_posix(),
+        "pdf": listing.pdf_url,
+        "reader": version("circular-reader"),
+    }
 
 
-def render(listing: Listing, circular: Circular) -> str:
-    """The whole file: the facts as YAML, then a short page for people."""
-    return "\n".join([*_facts(listing, circular), "", *_page(listing, circular)]) + "\n"
-
-
-def _facts(listing: Listing, circular: Circular) -> list[str]:
-    lines = [
-        "---",
-        f"ifsca_id: {listing.ifsca_id}",
-        f"title: {_text(listing.title)}",
-        f"published: {listing.published}",
-        f"pdf: {_text(listing.pdf_url)}",
-        f"number: {_text(circular.number)}",
-        f"date: {circular.date or 'null'}",
-        f"subject: {_text(circular.subject)}",
-    ]
-    lines += _list("for", circular.to)
-    lines.append(f"in_force: {_text(circular.in_force)}")
-    lines += _deadline_list(circular.deadlines)
-    if circular.missing:
-        lines.append("missing:")
-        lines += [f"  {name}: {_text(reason)}" for name, reason in circular.missing.items()]
-    else:
-        lines.append("missing: {}")
-    lines += [f"reader: {_text(version('circular-reader'))}", "---"]
-    return lines
-
-
-def _page(listing: Listing, circular: Circular) -> list[str]:
+def page(listing: Listing, circular: Circular) -> str:
+    """The circular's page for people: its facts, who it's for, its deadlines, and the PDF."""
     lines = [f"# {_markdown(circular.subject or listing.title)}", ""]
     if "text" in circular.missing:
-        lines.append(_markdown(circular.missing["text"]))
+        lines += [_markdown(circular.missing["text"]), ""]
     else:
         lines += [
+            "| | |",
+            "| --- | --- |",
             _fact("Number", circular.number, circular, "number"),
             _fact("Date", circular.date and long_date(circular.date), circular, "date"),
-            _fact("For", "; ".join(circular.to), circular, "to"),
             _fact("In force", circular.in_force, circular, "in_force"),
+            "",
+            "## Who it's for",
+            "",
+            *_who(circular),
+            "",
+            "## Deadlines",
+            "",
+            *_deadlines(circular),
+            "",
         ]
-    if circular.deadlines:
-        lines += ["", "## Deadlines", ""]
-        lines += [_deadline(deadline) for deadline in circular.deadlines]
-    lines += ["", f"[Read the circular on IFSCA's site]({listing.pdf_url})"]
-    return lines
+    lines.append(f"[Download the PDF]({listing.pdf_url})")
+    return "\n".join(lines) + "\n"
+
+
+def _read_index(path: Path) -> dict[int, dict[str, Any]]:
+    """The facts already in circulars.json, by IFSCA's id. Empty if there's no file yet."""
+    if not path.exists():
+        return {}
+    try:
+        return {entry["ifsca_id"]: entry for entry in json.loads(path.read_text("utf-8"))}
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise ValueError(f"Can't read {path}. Remove it and run update with --rewrite.") from error
 
 
 def _fact(label: str, value: str | None, circular: Circular, field: str) -> str:
-    if value:
-        return f"- **{label}** {_markdown(value)}"
-    reason = circular.missing.get(field, "")
-    return f"- **{label}** not found. {_markdown(reason)}".rstrip()
+    found = value or f"Not found. {circular.missing.get(field, '')}".rstrip()
+    return f"| **{label}** | {_markdown(found)} |"
 
 
-def _deadline(deadline: Deadline) -> str:
-    due = long_date(deadline.due) if deadline.due else "No fixed date"
-    return (
-        f"- **{due}**. Paragraph {_markdown(deadline.paragraph)} says "
-        f'"{_markdown(deadline.words)}". {_markdown(deadline.rule)}'
-    )
+def _who(circular: Circular) -> list[str]:
+    if not circular.to:
+        return [_markdown(f"Not found. {circular.missing.get('to', '')}".rstrip())]
+    return [f"- {_markdown(name)}" for name in circular.to]
 
 
-def _deadline_list(deadlines: tuple[Deadline, ...]) -> list[str]:
-    if not deadlines:
-        return ["deadlines: []"]
-    lines = ["deadlines:"]
-    for deadline in deadlines:
-        lines += [
-            f"  - paragraph: {_text(deadline.paragraph)}",
-            f"    due: {deadline.due or 'null'}",
-            f"    words: {_text(deadline.words)}",
-            f"    rule: {_text(deadline.rule)}",
-        ]
+def _deadlines(circular: Circular) -> list[str]:
+    if not circular.deadlines:
+        return ["The reader found none."]
+    lines = [
+        "| Due | Paragraph | The circular says | How the date was worked out |",
+        "| --- | --- | --- | --- |",
+    ]
+    for deadline in circular.deadlines:
+        due = long_date(deadline.due) if deadline.due else "No fixed date"
+        cells = [due, deadline.paragraph, f'"{deadline.words}"', deadline.rule]
+        lines.append("| " + " | ".join(_markdown(cell) for cell in cells) + " |")
     return lines
 
 
-def _list(name: str, items: tuple[str, ...]) -> list[str]:
-    if not items:
-        return [f"{name}: []"]
-    return [f"{name}:", *(f"  - {_text(item)}" for item in items)]
-
-
-def _text(value: str | None) -> str:
-    """A YAML value. JSON's quoted strings are valid YAML too, and JSON escapes
-    everything that could break the file, like quotes, colons and "#"."""
-    return "null" if value is None else json.dumps(value, ensure_ascii=False)
+def _iso(day: dt.date | None) -> str | None:
+    return day.isoformat() if day else None
 
 
 def _markdown(text: str) -> str:
-    """Text that shows as written in Markdown, so "*" or "_" don't turn into styling."""
-    return _MARKDOWN.sub(r"\\\1", text)
+    """Text that shows as written in Markdown, on one line, so "*" or "|" don't turn
+    into styling or break a table."""
+    return _MARKDOWN.sub(r"\\\1", " ".join(text.split()))
 
 
 def _title_words(title: str) -> str:

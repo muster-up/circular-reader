@@ -8,7 +8,7 @@ circular-reader fetch                       # IFSCA's 10 newest circulars
 circular-reader fetch --since 2026-11-01    # every one from that date on
 circular-reader fetch --download pdfs       # and save their PDFs in a folder
 
-circular-reader update ../ifsca-circulars --since 2026-01-01   # a file for each new circular
+circular-reader update ../ifsca-circulars --since 2026-01-01   # a page for each new circular
 """
 
 import argparse
@@ -31,7 +31,7 @@ from circular_reader.dates import long_date
 from circular_reader.parse import parse
 from circular_reader.pdf import NoTextError, read_lines
 from circular_reader.sources.ifsca import Listing, SourceError, download, list_circulars, pdf_path
-from circular_reader.write import file_path, write
+from circular_reader.write import DataFolder
 
 # How many circulars `fetch` shows when no date is given.
 _NEWEST = 10
@@ -70,7 +70,7 @@ def _arguments() -> argparse.ArgumentParser:
     fetch.set_defaults(run=_fetch)
 
     update = commands.add_parser(
-        "update", help="write a file for each circular, for ifsca-circulars"
+        "update", help="write a page for each circular, and circulars.json, for ifsca-circulars"
     )
     update.add_argument("folder", type=Path, help="the ifsca-circulars folder")
     update.add_argument(
@@ -160,7 +160,7 @@ def _download(listings: list[Listing], folder: Path, console: Console) -> int:
 
 
 def _update(args: argparse.Namespace) -> int:
-    """Write a file for each circular since the date. Only circulars without a file
+    """Write a page for each circular since the date. Only circulars without one
     are downloaded, unless --rewrite asks for every file to be written again."""
     try:
         everything = list_circulars()
@@ -171,6 +171,10 @@ def _update(args: argparse.Namespace) -> int:
     if not listings:
         console.print(f"No circulars since {long_date(args.since)}.")
         return 0
+    try:
+        data = DataFolder(args.folder)
+    except ValueError as error:
+        return _fail(str(error))
 
     written = unread = 0
     # The PDFs go in a folder that's deleted at the end, unless --pdfs names one to keep.
@@ -178,7 +182,7 @@ def _update(args: argparse.Namespace) -> int:
         pdfs = args.pdfs or Path(scratch)
         # Oldest first, so the files appear in the order IFSCA published them.
         for listing in reversed(listings):
-            if file_path(listing, args.folder).exists() and not args.rewrite:
+            if data.has(listing) and not args.rewrite:
                 continue
             pdf = pdf_path(listing, pdfs)
             try:
@@ -191,7 +195,7 @@ def _update(args: argparse.Namespace) -> int:
 
             circular = _read_or_explain(pdf)
             try:
-                write(listing, circular, args.folder)
+                data.write(listing, circular)
             except OSError:
                 return _fail(f"Can't write files in {args.folder}.")
             console.print(show_done("Wrote", listing, unread="text" in circular.missing))
