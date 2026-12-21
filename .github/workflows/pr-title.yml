@@ -34,6 +34,7 @@ jobs:
             pdf
             deadlines
             mentions
+            write
             sources
             cli
             readme

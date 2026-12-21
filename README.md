@@ -78,7 +78,13 @@ Most IFSCA circulars don't stand alone. When we checked in December 2026, 21 of 
 
 ## The data
 
-Every circular this tool reads goes into [ifsca-circulars](https://github.com/muster-up/ifsca-circulars).
+Every circular this tool reads goes into [ifsca-circulars](https://github.com/muster-up/ifsca-circulars), one file per circular. `circular-reader update` writes them. Each file has the facts on top as YAML for code, then a short page for people, and links to IFSCA's PDF instead of copying its text.
+
+```bash
+uvx --from git+https://github.com/muster-up/circular-reader circular-reader update ifsca-circulars --since 2026-01-01
+```
+
+It only downloads circulars that don't have a file yet. After a fix to the reader, add `--rewrite` to write every file again, and git shows exactly what the fix changed.
 
 ## Not affiliated with IFSCA
 

@@ -187,7 +187,7 @@ def test_fetch_downloads_each_pdf_only_once(ifsca_site, tmp_path: Path, capsys) 
     second = capsys.readouterr().out
 
     assert "✓ Saved  Clarification regarding approval requirement" in first
-    assert f"Saved 2 new PDFs in {folder}." in first
+    assert f"Saved 2 PDFs in {folder}." in first
     assert f"Nothing new. All 2 PDFs were already in {folder}." in second
     assert len(list(folder.iterdir())) == 2
     # The list twice, and each PDF once.
@@ -199,6 +199,7 @@ def test_fetch_json_gives_plain_values_for_code(ifsca_site, capsys) -> None:
 
     assert json.loads(capsys.readouterr().out) == [
         {
+            "ifsca_id": 985,
             "title": "Clarification regarding approval requirement on Overseas Direct Investment "
             "made in Capital Market Intermediaries",
             "published": "2026-12-11",

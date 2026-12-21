@@ -21,6 +21,7 @@ from circular_reader.sources.ifsca import (
 )
 
 CERT_IN = Listing(
+    ifsca_id=978,
     title=(
         "Adherence to advisories and vulnerability notes issued by the Indian Computer "
         "Emergency Response Team (CERT-In)"
@@ -68,7 +69,7 @@ def test_links_to_the_pdf_on_ifscas_site() -> None:
         "https://ifsca.gov.in/CommonDirect/DownloadFile?id=fc2cfb582037f82d92801abc770f5f9e"
         f"&fileName={CERT_IN.file_name}"
     )
-    odd = Listing("Odd", dt.date(2026, 1, 1), "1", "A & B.pdf")
+    odd = Listing(1, "Odd", dt.date(2026, 1, 1), "1", "A & B.pdf")
     assert odd.pdf_url.endswith("&fileName=A%20%26%20B.pdf")
 
 
@@ -151,7 +152,7 @@ def test_waits_a_second_before_each_download(
     ],
 )
 def test_keeps_saved_files_inside_the_folder(file_name: str, saved_as: str, tmp_path: Path) -> None:
-    listing = Listing("A circular", dt.date(2026, 1, 1), "1", file_name)
+    listing = Listing(1, "A circular", dt.date(2026, 1, 1), "1", file_name)
     assert pdf_path(listing, tmp_path) == tmp_path / saved_as
 
 
