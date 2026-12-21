@@ -1,0 +1,42 @@
+{
+  "data": {
+    "LegalMasterModelList": [
+      {
+        "LegalId": 978,
+        "PublishDate": "25/11/2026",
+        "Title": "Adherence to advisories and vulnerability notes issued by the Indian Computer Emergency Response Team (CERT-In)",
+        "PhotoFileID": "fc2cfb582037f82d92801abc770f5f9e",
+        "PhotoFileName": "Adherence_to_advisories_and_vulnerability_notes_issued_by_the_Indian_Computer_Emergency_Response_Team__CERT_In__20261125_0641.pdf",
+        "Department": null,
+        "IsActive": true
+      },
+      {
+        "LegalId": 985,
+        "PublishDate": "11/12/2026",
+        "Title": "Clarification regarding approval requirement on Overseas Direct Investment made in Capital Market Intermediaries",
+        "PhotoFileID": "fc2cfb582037f82d92801abc7778f04d",
+        "PhotoFileName": "Circular_Clarification_regarding_approval_requirement_on_Overseas_Direct_Investment_made_in_Capital_Market_Intermediaries__20261211_0629.pdf",
+        "Department": null,
+        "IsActive": true
+      },
+      {
+        "LegalId": 979,
+        "PublishDate": "27/11/2026",
+        "Title": "Guidelines on critical issues  to be\r\ndiscussed during the meetings of Public Interest Directors of the Market Infrastructure Institutions",
+        "PhotoFileID": "fc2cfb582037f82d92801abc771712f1",
+        "PhotoFileName": "Guidelines_on_critical_issues_to_be_discussed_during_the_meetings_of_Public_Interest_Directors_of_the_Market_Infrastructure_Institutions_20261127_1226.pdf",
+        "Department": null,
+        "IsActive": true
+      },
+      {
+        "LegalId": 890,
+        "PublishDate": "20/05/2026",
+        "Title": "Framework for Ship Leasing, updated as on May 20, 2026",
+        "PhotoFileID": "91427247c5628a865846d173bc5a240f",
+        "PhotoFileName": "Final_Revised_Framework_for_Ship_Leasing_20260520_1207.pdf",
+        "Department": null,
+        "IsActive": true
+      }
+    ]
+  }
+}

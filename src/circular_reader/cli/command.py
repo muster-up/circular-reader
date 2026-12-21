@@ -3,9 +3,14 @@
 circular-reader read circular.pdf           # for a person to read
 circular-reader read circular.pdf --full    # every paragraph in full
 circular-reader read circular.pdf --json    # for code to use
+
+circular-reader fetch                       # IFSCA's 10 newest circulars
+circular-reader fetch --since 2026-11-01    # every one from that date on
+circular-reader fetch --download pdfs       # and save their PDFs in a folder
 """
 
 import argparse
+import datetime as dt
 import json
 import logging
 from importlib.metadata import version
@@ -16,9 +21,14 @@ from rich.console import Console
 from rich.text import Text
 
 from circular_reader.cli import theme
+from circular_reader.cli.listings import show_download_summary, show_listings, show_saved
 from circular_reader.cli.view import show_circular
 from circular_reader.parse import parse
 from circular_reader.pdf import NoTextError, read_lines
+from circular_reader.sources.ifsca import Listing, SourceError, download, list_circulars, pdf_path
+
+# How many circulars `fetch` shows when no date is given.
+_NEWEST = 10
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -43,7 +53,25 @@ def _arguments() -> argparse.ArgumentParser:
     read.add_argument("--full", action="store_true", help="show every paragraph in full")
     read.add_argument("--json", action="store_true", help="print JSON instead, for code to use")
     read.set_defaults(run=_read)
+
+    fetch = commands.add_parser("fetch", help="list IFSCA's newest circulars, and save their PDFs")
+    fetch.add_argument(
+        "--since", type=_date, metavar="YYYY-MM-DD", help="every circular from this date on"
+    )
+    output = fetch.add_mutually_exclusive_group()
+    output.add_argument("--download", type=Path, metavar="FOLDER", help="save the PDFs here")
+    output.add_argument("--json", action="store_true", help="print JSON instead, for code to use")
+    fetch.set_defaults(run=_fetch)
     return parser
+
+
+def _date(text: str) -> dt.date:
+    try:
+        return dt.date.fromisoformat(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"'{text}' isn't a date. Write it like 2026-11-01."
+        ) from None
 
 
 def _read(args: argparse.Namespace) -> int:
@@ -60,6 +88,48 @@ def _read(args: argparse.Namespace) -> int:
         print(json.dumps(circular.as_dict(), indent=2, ensure_ascii=False))
     else:
         _console().print(show_circular(circular, source=args.pdf.name, full=args.full))
+    return 0
+
+
+def _fetch(args: argparse.Namespace) -> int:
+    try:
+        everything = list_circulars()
+    except SourceError as error:
+        return _fail(str(error))
+
+    if args.since:
+        listings = [listing for listing in everything if listing.published >= args.since]
+    else:
+        listings = everything[:_NEWEST]
+
+    if args.json:
+        print(json.dumps([listing.as_dict() for listing in listings], indent=2, ensure_ascii=False))
+        return 0
+    console = _console()
+    console.print(show_listings(listings, total=len(everything), since=args.since))
+    if args.download and listings:
+        console.print()
+        return _download(listings, args.download, console)
+    return 0
+
+
+def _download(listings: list[Listing], folder: Path, console: Console) -> int:
+    """Save each PDF the folder doesn't have yet. Run it again and it picks up where it stopped."""
+    saved = 0
+    for listing in listings:
+        path = pdf_path(listing, folder)
+        if path.exists():
+            continue
+        try:
+            download(listing, path)
+        except SourceError as error:
+            return _fail(str(error))
+        except OSError:
+            return _fail(f"Can't save PDFs in {folder}.")
+        console.print(show_saved(listing))
+        saved += 1
+    # Kept on one line, like errors, so the folder's path stays whole.
+    console.print(show_download_summary(saved, len(listings) - saved, folder), soft_wrap=True)
     return 0
 
 
