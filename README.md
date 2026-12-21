@@ -2,7 +2,7 @@
 
 Reads circulars from IFSCA, the regulator for the International Financial Services Centre in GIFT City, and turns each one into clean data you can check.
 
-> Early days. We're building this in the open, starting December 2026. The reader works today, deadlines included. Links to earlier circulars come next.
+> Early days. We're building this in the open, starting December 2026. It fetches and reads circulars today, deadlines included. Links to earlier circulars come next.
 
 ## What it pulls out
 
@@ -18,7 +18,15 @@ For every circular
 
 ## Try it
 
-You need [uv](https://docs.astral.sh/uv/). Download a circular's PDF from [IFSCA's website](https://ifsca.gov.in), then run
+You need [uv](https://docs.astral.sh/uv/). To see IFSCA's 10 newest circulars, run
+
+```bash
+uvx --from git+https://github.com/muster-up/circular-reader circular-reader fetch
+```
+
+Add `--since 2026-11-01` to go further back, and `--download pdfs` to save their PDFs in a folder called `pdfs`. It skips the PDFs you already have, and waits a second between downloads, so IFSCA's site never feels it.
+
+To read one, give it the PDF.
 
 ```bash
 uvx --from git+https://github.com/muster-up/circular-reader circular-reader read circular.pdf
