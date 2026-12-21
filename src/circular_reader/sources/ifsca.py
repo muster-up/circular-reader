@@ -46,8 +46,9 @@ class SourceError(Exception):
 
 @dataclass(frozen=True)
 class Listing:
-    """One circular in IFSCA's list."""
+    """One circular in IFSCA's list. `ifsca_id` is the number IFSCA's list gives it."""
 
+    ifsca_id: int
     title: str
     published: dt.date
     file_id: str
@@ -59,9 +60,10 @@ class Listing:
             id=urllib.parse.quote(self.file_id), name=urllib.parse.quote(self.file_name)
         )
 
-    def as_dict(self) -> dict[str, str]:
+    def as_dict(self) -> dict[str, str | int]:
         """The listing as plain values, ready to save as JSON."""
         return {
+            "ifsca_id": self.ifsca_id,
             "title": self.title,
             "published": self.published.isoformat(),
             "pdf_url": self.pdf_url,
@@ -84,6 +86,7 @@ def read_list(data: Any) -> list[Listing]:
         rows = data["data"]["LegalMasterModelList"]
         listings = [
             Listing(
+                ifsca_id=int(row["LegalId"]),
                 title=" ".join(row["Title"].split()),
                 published=dt.datetime.strptime(row["PublishDate"], "%d/%m/%Y").date(),
                 file_id=row["PhotoFileID"],

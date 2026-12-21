@@ -42,22 +42,24 @@ def show_listings(listings: list[Listing], total: int, since: dt.date | None) ->
     return Constrain(Group(*parts), width=MAX_WIDTH)
 
 
-def show_saved(listing: Listing) -> RenderableType:
-    """One line for each PDF as it's saved, with the circular's title cut to fit."""
+def show_done(verb: str, listing: Listing, unread: bool = False) -> RenderableType:
+    """One line for each circular as it's saved or written, with its title cut to fit.
+    A circular whose PDF had no text gets "!" instead of a tick."""
+    mark = ("! ", theme.NOTE) if unread else ("✓ ", theme.IN_FORCE)
     line = Table.grid(padding=(0, 2), expand=True)
     line.add_column(no_wrap=True)
     line.add_column(ratio=1, no_wrap=True, overflow="ellipsis")
-    line.add_row(Text.assemble(("✓ ", theme.IN_FORCE), "Saved"), listing.title)
+    line.add_row(Text.assemble(mark, verb), listing.title)
     return Constrain(line, width=MAX_WIDTH)
 
 
-def show_download_summary(saved: int, already_there: int, folder: Path) -> Text:
-    """One line at the end: how many PDFs were saved, and how many were there already."""
-    if saved == 0 and already_there == 1:
-        return Text(f"Nothing new. The PDF was already in {folder}.")
-    if saved == 0:
-        return Text(f"Nothing new. All {already_there} PDFs were already in {folder}.")
-    message = f"Saved {saved} new PDF{'' if saved == 1 else 's'} in {folder}."
+def show_summary(verb: str, noun: str, done: int, already_there: int, folder: Path) -> Text:
+    """One line at the end, like "Saved 2 PDFs in pdfs. 1 was already there."."""
+    if done == 0 and already_there == 1:
+        return Text(f"Nothing new. The {noun} was already in {folder}.")
+    if done == 0:
+        return Text(f"Nothing new. All {already_there} {noun}s were already in {folder}.")
+    message = f"{verb} {done} {noun}{'' if done == 1 else 's'} in {folder}."
     if already_there:
         message += f" {already_there} {'was' if already_there == 1 else 'were'} already there."
     return Text(message)

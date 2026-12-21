@@ -49,6 +49,11 @@ class Circular:
     deadlines: tuple[Deadline, ...] = ()
     missing: dict[str, str] = field(default_factory=dict, hash=False)
 
+    @classmethod
+    def unread(cls, reason: str) -> "Circular":
+        """A circular whose PDF couldn't be read: every field empty, and `missing` says why."""
+        return cls(None, None, (), None, (), None, missing={"text": reason})
+
     def as_dict(self) -> dict[str, object]:
         """The facts as plain values, ready to save as JSON."""
         return {

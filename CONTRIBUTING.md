@@ -49,7 +49,7 @@ The reader is a chain of small steps. Each step takes one thing in, gives one th
 | mentions | `mentions.py` | paragraphs | the earlier circulars it refers to |
 | write | `write.py` | all of the above | one file for [ifsca-circulars](https://github.com/muster-up/ifsca-circulars) |
 
-`sources/ifsca.py`, `pdf.py`, `parse.py`, `dates.py` and `deadlines.py` are built, and the `cli/` folder puts them behind the `circular-reader` command. The rest is the plan, and the next pull requests build them in order. If you'd do it differently, say so in an issue.
+`sources/ifsca.py`, `pdf.py`, `parse.py`, `dates.py`, `deadlines.py` and `write.py` are built, and the `cli/` folder puts them behind the `circular-reader` command. `mentions.py` is next. If you'd do it differently, say so in an issue.
 
 Four rules hold the design together.
 
@@ -160,6 +160,7 @@ Every title needs a scope, docs too. Commits on your own branch can say anything
 | `pdf` | turning a PDF into clean text |
 | `deadlines` | finding deadlines and working out their dates |
 | `mentions` | links to earlier circulars |
+| `write` | the files for ifsca-circulars |
 | `sources` | where each regulator publishes |
 | `cli` | the command line |
 | `readme` | README.md |
