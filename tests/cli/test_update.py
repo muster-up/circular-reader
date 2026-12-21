@@ -1,10 +1,10 @@
 """Running `circular-reader update`, the way the daily job in ifsca-circulars will."""
 
+import json
 from pathlib import Path
 from textwrap import dedent
 
 import pytest
-import yaml
 
 from circular_reader.cli import main
 from circular_reader.pdf import NoTextError, clean_lines
@@ -46,6 +46,13 @@ def files_in(folder: Path) -> list[str]:
     return sorted(str(path.relative_to(folder)) for path in folder.rglob("*.md"))
 
 
+def saved_facts(folder: Path) -> dict[int, dict]:
+    """circulars.json, by IFSCA's id."""
+    return {
+        entry["ifsca_id"]: entry for entry in json.loads((folder / "circulars.json").read_text())
+    }
+
+
 def downloads(asked: list[str]) -> int:
     return sum(url != ifsca.LIST_URL for url in asked)
 
@@ -57,9 +64,10 @@ def test_writes_a_file_for_each_circular(ifsca_site, readable, tmp_path: Path, c
     assert files_in(tmp_path) == [GUIDELINES, CLARIFICATION]
     assert "✓ Wrote  Guidelines on critical issues" in shown
     assert f"Wrote 2 files in {tmp_path}." in shown
-    facts = yaml.safe_load((tmp_path / GUIDELINES).read_text().split("---\n")[1])
-    assert facts["ifsca_id"] == 979
-    assert facts["deadlines"][0]["paragraph"] == "1"
+    facts = saved_facts(tmp_path)
+    assert list(facts) == [985, 979]
+    assert facts[979]["file"] == GUIDELINES
+    assert facts[979]["deadlines"][0]["paragraph"] == "1"
 
 
 def test_downloads_only_circulars_without_a_file(
@@ -95,7 +103,7 @@ def test_rewrite_writes_every_file_again(ifsca_site, readable, tmp_path: Path, c
     assert main(["update", str(tmp_path), "--since", "2026-11-26", "--rewrite"]) == 0
 
     assert f"Wrote 2 files in {tmp_path}." in capsys.readouterr().out
-    assert (tmp_path / GUIDELINES).read_text().startswith("---\nifsca_id: 979\n")
+    assert (tmp_path / GUIDELINES).read_text().startswith("# A circular\n")
     assert downloads(ifsca_site) == 4  # without --pdfs, every PDF is downloaded again
 
 
@@ -117,8 +125,7 @@ def test_a_scanned_pdf_still_gets_a_file(ifsca_site, scanned, tmp_path: Path, ca
     assert (
         "1 of them had no text to read, so their files hold only what IFSCA's list says." in shown
     )
-    facts = yaml.safe_load((tmp_path / CLARIFICATION).read_text().split("---\n")[1])
-    assert facts["missing"] == {
+    assert saved_facts(tmp_path)[985]["missing"] == {
         "text": "The PDF has no text to read. It's probably a scanned image."
     }
 

@@ -47,7 +47,7 @@ The reader is a chain of small steps. Each step takes one thing in, gives one th
 | dates | `dates.py` | text | every date in it, written any of the ways above |
 | deadlines | `deadlines.py` | paragraphs | due dates, each with its paragraph and the rule used |
 | mentions | `mentions.py` | paragraphs | the earlier circulars it refers to |
-| write | `write.py` | all of the above | one file for [ifsca-circulars](https://github.com/muster-up/ifsca-circulars) |
+| write | `write.py` | all of the above | a page and the facts for [ifsca-circulars](https://github.com/muster-up/ifsca-circulars) |
 
 `sources/ifsca.py`, `pdf.py`, `parse.py`, `dates.py`, `deadlines.py` and `write.py` are built, and the `cli/` folder puts them behind the `circular-reader` command. `mentions.py` is next. If you'd do it differently, say so in an issue.
 
