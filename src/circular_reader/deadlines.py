@@ -6,6 +6,7 @@ Circulars write deadlines in a few ways:
     within 7 working days from receipt of the application      counts from an event
     on or before the thirtieth day of September of each year   comes back every year
     on or before March 31, 2027                                a date, written out
+    extend the above-mentioned timeline till March 31, 2027    a new date for an old deadline
 
 Only some of them can go in a calendar. Every one keeps the circular's words,
 and its rule says how the date was worked out, or why there isn't one.
@@ -97,6 +98,18 @@ _EVERY_YEAR = re.compile(
 )
 # "on or before" or "by", right before a date that's written out
 _BY_A_DATE = re.compile(_BY + r"$", re.IGNORECASE)
+# "extend the above-mentioned timeline till", right before the new date. "Was extended till"
+# tells what an older circular did, so it doesn't count.
+_EXTENDED_TO = re.compile(
+    r"(?<!\bwas\s)(?<!\bwere\s)(?<!\bhad\sbeen\s)\bextend(?:s|ed|ing)?\b[^.;]{0,100}?"
+    r"\b(?:till|until|up\s*to|to)\s+(?:the\s+)?$",
+    re.IGNORECASE,
+)
+# An extension that points back at a deadline the circular has already mentioned.
+_THE_ONE_ABOVE = re.compile(r"\b(?:above|aforesaid|aforementioned|said)\b", re.IGNORECASE)
+
+_WRITTEN_OUT = "Written as a date in the circular."
+_EXTENDED = "The circular extends an earlier deadline to this date."
 
 
 class _Found(NamedTuple):
@@ -122,7 +135,27 @@ def find_deadlines(
             deadline = Deadline(paragraph.number, words, due, rule)
             if deadline not in deadlines:
                 deadlines.append(deadline)
-    return tuple(deadlines)
+    return tuple(_without_replaced_dates(deadlines))
+
+
+def _without_replaced_dates(deadlines: list[Deadline]) -> list[Deadline]:
+    """The same deadlines, with no due date on one that a later paragraph extends.
+
+    A circular that extends a deadline repeats the old date first. That one has to stay out
+    of the calendar, or a firm would work to the wrong day.
+    """
+    result = list(deadlines)
+    for n, new in enumerate(result):
+        if new.rule != _EXTENDED or new.due is None or not _THE_ONE_ABOVE.search(new.words):
+            continue
+        for earlier in range(n - 1, -1, -1):
+            old = result[earlier]
+            if old.rule == _WRITTEN_OUT and old.due is not None and old.due < new.due:
+                until = long_date(new.due)
+                rule = f"The old date. Paragraph {new.paragraph} extends it to {until}."
+                result[earlier] = Deadline(old.paragraph, old.words, None, rule)
+                break
+    return result
 
 
 def _time_limit(match: re.Match[str], text: str, issued: dt.date | None) -> _Found:
@@ -189,15 +222,15 @@ def _every_year(match: re.Match[str], issued: dt.date | None) -> _Found:
 
 
 def _dates_written_out(text: str) -> list[_Found]:
-    """Deadlines given as a date, like "on or before March 31, 2027"."""
+    """Deadlines given as a date, like "on or before March 31, 2027" or "extended to April 30"."""
     found: list[_Found] = []
     for date in find_dates(text):
-        by = _BY_A_DATE.search(text[: date.start])
-        if by:
-            words = text[by.start() : date.end]
-            found.append(
-                _Found(by.start(), words, date.value, "Written as a date in the circular.")
-            )
+        for pattern, rule in ((_BY_A_DATE, _WRITTEN_OUT), (_EXTENDED_TO, _EXTENDED)):
+            before = pattern.search(text[: date.start])
+            if before:
+                words = text[before.start() : date.end]
+                found.append(_Found(before.start(), words, date.value, rule))
+                break
     return found
 
 

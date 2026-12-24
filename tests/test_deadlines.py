@@ -171,3 +171,53 @@ def test_without_the_circulars_date_there_is_no_date_to_count_from() -> None:
 )
 def test_ignores_time_and_dates_that_are_not_deadlines(text: str) -> None:
     assert deadlines(text) == ()
+
+
+def test_an_extension_gives_the_new_date_and_drops_the_old_one() -> None:
+    # Paragraphs 2 to 4 of the ISIN extension circular of December 24, 2026.
+    paragraphs = (
+        Paragraph(
+            "2",
+            (
+                "The ISIN Circular was extended and directed vide ISIN Extension Circular that "
+                "the units in IFSC obtain new ISINs from a depository recognised by the IFSCA, "
+                "by December 31, 2026.",
+            ),
+        ),
+        Paragraph(
+            "3",
+            ("It has been decided to extend the above-mentioned timeline till March 31, 2027.",),
+        ),
+        Paragraph(
+            "4",
+            (
+                "Consequently, the date to submit the compliance report to IFSCA stands "
+                "extended to April 30, 2027.",
+            ),
+        ),
+    )
+
+    old, new, report = find_deadlines(paragraphs, dt.date(2026, 12, 24))
+
+    assert old.words == "by December 31, 2026"
+    assert old.due is None
+    assert old.rule == "The old date. Paragraph 3 extends it to 31 March 2027."
+    assert new.words == "extend the above-mentioned timeline till March 31, 2027"
+    assert new.due == dt.date(2027, 3, 31)
+    assert report.words == "extended to April 30, 2027"
+    assert report.due == dt.date(2027, 4, 30)
+
+
+def test_an_extension_leaves_other_deadlines_alone() -> None:
+    # It doesn't point back at the first deadline, so both are real.
+    report, extension = deadlines(
+        "The report shall be submitted by January 15, 2027. The last date for the "
+        "certification course is extended to March 31, 2027."
+    )
+
+    assert report.due == dt.date(2027, 1, 15)
+    assert extension.due == dt.date(2027, 3, 31)
+
+
+def test_an_extension_made_by_an_older_circular_is_not_a_deadline() -> None:
+    assert deadlines("The timeline was extended till August 31, 2026 vide that circular.") == ()
